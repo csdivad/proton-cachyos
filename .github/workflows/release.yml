@@ -11,18 +11,18 @@ concurrency:
   group: ${{ github.ref_name }}
   cancel-in-progress: true
 
-# Release builds are named <tag>-<arch>, like the builds uploaded by hand:
+# Release builds are named <tag>-<arch>-EXPERIMENTAL: the arch suffix comes from
+# GE (release builds are named <tag>-<arch>, like the builds uploaded by hand:
 # GE-Proton11-19-x86_64.tar.gz and .sha512sum, with a GE-Proton11-19-x86_64
-# folder inside. The build name sets all of these, and it is also the name the
-# upload job looks for on the release. A build named after the tag alone was
-# uploaded next to the x86_64 build that was already there, and download tools
-# picked up the wrong file.
+# folder inside; a build named after the tag alone was uploaded next to the
+# x86_64 build that was already there and download tools picked up the wrong
+# file), and the fork marks its own releases experimental.
 jobs:
   build:
     name: Build
     uses: ./.github/workflows/_job_build.yml
     with:
-      name: ${{ github.ref_name }}-x86_64
+      name: ${{ github.ref_name }}-x86_64-EXPERIMENTAL
       omit-frame-pointers: true
 
   release:
@@ -43,11 +43,16 @@ jobs:
       shell: bash
       run: |
         if gh release view "${{ github.ref_name }}" --repo "${{ github.server_url }}/${{ github.repository }}" &>/dev/null; then
-          echo "Release ${{ github.ref_name }} already exists. Skipping creation."
+          gh release edit "${{ github.ref_name }}" \
+            --prerelease \
+            --latest=false \
+            --title "${{ github.ref_name }}-EXPERIMENTAL Released" \
+            --repo "${{ github.server_url }}/${{ github.repository }}"
         else
           gh release create "${{ github.ref_name }}" \
-            --latest \
-            --title "${{ github.ref_name }} Released" \
+            --prerelease \
+            --latest=false \
+            --title "${{ github.ref_name }}-EXPERIMENTAL Released" \
             --notes-from-tag \
             --verify-tag
         fi
@@ -60,7 +65,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - name: ${{ github.ref_name }}-x86_64
+          - name: ${{ github.ref_name }}-x86_64-EXPERIMENTAL
     uses: ./.github/workflows/_job_upload.yml
     with:
       version: ${{ github.ref_name }}
