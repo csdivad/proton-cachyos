@@ -41,6 +41,8 @@ apply_all_in_dir() {
     apply_patch "../patches/dxvk/dxgi-auto-detect-hdr.patch"
     # StarCraft II: avoid GPU hangs with D3D9 constant buffer streaming on Navi 10 (#790, #845).
     apply_patch "../patches/dxvk/starcraft2-disable-constant-buffer-streaming-on-navi10.patch"
+    # The dxbc-spirv Black Desert fixes (upstream 22fcbd99, d8e95312, 6addd32d) are
+    # carried by the dxbc-spirv submodule pin itself since dxvk 6ff50c08.
     popd
 
     pushd d7vk
