@@ -877,9 +877,6 @@ apply_all_in_dir() {
     echo "WINE: -WAYLAND- withdraw the dispatcher's read when ExitProcess kills its thread (Skyrim SE never exits on Wine-Wayland, #1023)"
     apply_patch "../patches/wine-hotfixes/pending/winewayland-withdraw-the-dispatcher-read-when-its-thread-is-killed.patch"
 
-    echo "WINE: -WINEBUS- keep DualSense haptics over Bluetooth when games request compatible vibration (Death Stranding DC classic rumble, #1025)"
-    apply_patch "../patches/wine-hotfixes/pending/winebus-keep-dualsense-haptics-over-bluetooth-when-games-request-compatible-vibration.patch"
-
     echo "WINE: -WAYLAND- don't name character keys in the layout's key names (lowercase hotkey labels in StarCraft II / CoH2, #1027)"
     apply_patch "../patches/wine-hotfixes/pending/winewayland-dont-name-character-keys-in-the-layout-key-names.patch"
 
