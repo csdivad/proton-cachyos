@@ -877,9 +877,6 @@ apply_all_in_dir() {
     echo "WINE: -WAYLAND- withdraw the dispatcher's read when ExitProcess kills its thread (Skyrim SE never exits on Wine-Wayland, #1023)"
     apply_patch "../patches/wine-hotfixes/pending/winewayland-withdraw-the-dispatcher-read-when-its-thread-is-killed.patch"
 
-    echo "WINE: -WINEBUS- keep DualSense haptics over Bluetooth when games request compatible vibration (Death Stranding DC classic rumble, #1025)"
-    apply_patch "../patches/wine-hotfixes/pending/winebus-keep-dualsense-haptics-over-bluetooth-when-games-request-compatible-vibration.patch"
-
     echo "WINE: -WINEBUS- send DualShock 4 rumble and lightbar together over Bluetooth (Diablo IV lightbar turned off when the game rumbled, #1106)"
     apply_patch "../patches/wine-hotfixes/pending/winebus-send-dualshock4-rumble-and-lightbar-together-over-bluetooth.patch"
 
