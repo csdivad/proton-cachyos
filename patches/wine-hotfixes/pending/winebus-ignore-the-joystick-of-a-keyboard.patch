@@ -34,10 +34,10 @@ Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
  
  /* internal bits for extended rumble support, SDL_Haptic types are 16-bits */
  #define WINE_SDL_JOYSTICK_RUMBLE  0x40000000 /* using SDL_JoystickRumble API */
-@@ -1151,6 +1152,14 @@
-         pSDL_JoystickClose(joystick);
+@@ -1022,6 +1023,15 @@ static void sdl_add_device(unsigned int
          return;
      }
+ 
 +    if (pSDL_JoystickPath && is_keyboard_joystick(pSDL_JoystickPath(joystick)))
 +    {
 +        WARN("ignoring %s, the joystick of a keyboard; PROTON_ENABLE_KEYBOARD_GAMEPADS=1 keeps it.\n",
@@ -46,9 +46,10 @@ Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
 +        pSDL_JoystickClose(joystick);
 +        return;
 +    }
-     if ((is_dualsense_gamepad(desc.vid, desc.pid) ||
-             is_dualshock4_gamepad(desc.vid, desc.pid)) &&
-             !is_sony_hidraw_disabled(desc.vid, desc.pid))
++
+     if (is_emulating_steaminput())
+     {
+         TRACE("emulating steam input with %s\n", debugstr_device_desc(&desc));
 @@ -1357,6 +1366,7 @@
      pSDL_JoystickGetVendor = dlsym(sdl_handle, "SDL_JoystickGetVendor");
      pSDL_JoystickGetType = dlsym(sdl_handle, "SDL_JoystickGetType");
