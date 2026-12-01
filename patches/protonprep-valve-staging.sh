@@ -936,10 +936,6 @@ apply_all_in_dir() {
     echo "WINE: -NTDLL- recognize int3 traps the kernel sends without a trap number (breakpoints reported one byte too high in processes with uprobes; AION 2 exits after its splash screen, #1052)"
     apply_patch "../patches/wine-hotfixes/pending/ntdll-recognize-int3-traps-the-kernel-sends-without-a-trap-number.patch"
 
-    # after the proton-ds5-haptic series, which adds the Sony fallback
-    echo "WINE: -HID- don't open the client process for the Sony fallback (winedevice crash and no controller in FFXIV since 11-15, #1053)"
-    apply_patch "../patches/wine-hotfixes/pending/hidclass-xinput-ntoskrnl-dont-open-the-client-process-for-the-sony-fallback.patch"
-
     echo "WINE: -SERVER- keep the session of a process that is granted an admin token (services that need a window were killed at start: EA app stuck on Connecting to the EA app, #1031)"
     apply_patch "../patches/wine-hotfixes/pending/server-keep-the-session-of-a-process-that-is-granted-an-admin-token.patch"
 
