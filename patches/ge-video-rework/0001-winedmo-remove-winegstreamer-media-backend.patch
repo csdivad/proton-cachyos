@@ -21015,10 +21015,9 @@ index 11cde2f8d4ad183193e9770c7fefc8470c4c1654..00000000000000000000000000000000
 -}
 diff --git a/dlls/winegstreamer/media-converter/audioconvbin.c b/dlls/winegstreamer/media-converter/audioconvbin.c
 deleted file mode 100644
-index 9857a0ff5072f19cb790be9910e680d3577d93dd..0000000000000000000000000000000000000000
 --- a/dlls/winegstreamer/media-converter/audioconvbin.c
 +++ /dev/null
-@@ -1,148 +0,0 @@
+@@ -1,149 +0,0 @@
 -/*
 - * Copyright 2024 Ziqing Hui for CodeWeavers
 - *
@@ -21100,6 +21099,7 @@ index 9857a0ff5072f19cb790be9910e680d3577d93dd..00000000000000000000000000000000
 -        {
 -            rate_caps = gst_caps_new_simple("audio/x-raw", "rate", G_TYPE_INT, override_rate, NULL);
 -            g_object_set(bin->caps_setter, "caps", rate_caps, NULL);
+-            gst_caps_unref(rate_caps);
 -        }
 -        else
 -        {
@@ -24410,10 +24410,9 @@ index 94b7241e6801ac086a1f898d3cd4c3fdca123014..00000000000000000000000000000000
 -#endif /* __WINE_WINEGSTREAMER_UNIX_PRIVATE_H */
 diff --git a/dlls/winegstreamer/unixlib.c b/dlls/winegstreamer/unixlib.c
 deleted file mode 100644
-index 199ddd5e2e9e2801510c432f0f63140da7a37a61..0000000000000000000000000000000000000000
 --- a/dlls/winegstreamer/unixlib.c
 +++ /dev/null
-@@ -1,369 +0,0 @@
+@@ -1,370 +0,0 @@
 -/*
 - * winegstreamer Unix library interface
 - *
@@ -24692,6 +24691,7 @@ index 199ddd5e2e9e2801510c432f0f63140da7a37a61..00000000000000000000000000000000
 -    if (params->err_on)
 -        setenv("GST_DEBUG", "1", FALSE);
 -    setenv("GST_DEBUG_NO_COLOR", "1", FALSE);
+-    setenv("GST_GL_WINDOW", "x11", 1);
 -
 -    /* GStreamer installs a temporary SEGV handler when it loads plugins
 -     * to initialize its registry calling exit(-1) when any fault is caught.
