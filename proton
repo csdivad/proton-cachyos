@@ -2105,11 +2105,6 @@ class Session:
             if umu_id.startswith("umu-") and umu_id[4:].isdigit():
                 appid = umu_id[4:]
 
-        # Castlevania caches its playable devices at startup, even though it keeps
-        # polling XInput. Keep player 1 available across controller replacements.
-        if appid == "1018010":  # Castlevania Anniversary Collection
-            self.env["PROTON_XINPUT_PERSISTENT_PLAYER1"] = "1"
-
         # Rune Factory 5 shows keyboard prompts for a Steam Deck or Steam Controller.
         if appid == "1702330":
             self.env.setdefault("PROTON_STEAM_INPUT_XBOX_PROMPTS", "1")
@@ -2126,11 +2121,6 @@ class Session:
                     "PROTON_FSR4_UPGRADE" not in self.env and
                     "fsr4" not in self.compat_config):
                 self.dlloverrides["amdxc64"] = "d"
-
-        # Diablo IV supports native DualSense, but does not recognize the Edge PID.
-        # Winebus leaves Steam Input and the physical audio/haptics identity intact.
-        if appid == "2344520":  # Diablo IV
-            self.env.setdefault("PROTON_SONY_DUALSENSE_EDGE_AS_DUALSENSE", "1")
 
         # These games support native Sony controllers without Steam Input, but
         # also assign the automatic XInput fallback to a player slot. Sackboy
@@ -2186,55 +2176,11 @@ class Session:
                 ]:
             self.env.setdefault("PROTON_SONY_DUALSENSE_AS_DUALSHOCK4", "1")
 
-        # Some games only support DS4 v1
-        if appid in [
-                "731490",  # Crash Bandicoot N'Sane Trilogy
-                "638970",  # Yakuza 0
-                "612880",  # Wolfenstein II: The New Colossus
-                ]:
-            self.env["PROTON_SONY_DUALSHOCK4_V2_AS_V1"] = "1"
-
         # Work around quirk caused by our Dynamic exe relocation patch
         if appid in [
                 "201870",  # Assassin's Creed: Revelations
                 ]:
             self.env["WINE_DISABLE_EXE_ASLR"] = "1"
-
-        # Work around MH Wilds audio device quirk. Other RE Engine games look
-        # for the same USB audio entries before opening the DualSense haptics
-        # endpoint. (#1015)
-        if appid in [
-                "2246340", # Monster Hunter Wilds
-                "3357650", # PRAGMATA
-                "3764200", # Resident Evil Requiem (#1102)
-                ]:
-            self.env["PROTON_ENABLE_MHWILDS_USB_AUDIO"] = "1"
-
-        # Initialize the DualSense USB audio system, preserve its internal-speaker
-        # route, and select the controller through Death Stranding's native BB
-        # output setting while keeping the four-channel haptic stream active.
-        if appid in [
-                "1850570", # Death Stranding Director's Cut
-                "3280350", # Death Stranding 2
-                ]:
-            self.env["PROTON_DEATH_STRANDING_CONTROLLER_EFFECTS"] = "1"
-
-        # Director's Cut does not expose the PS5 environmental-speaker option.
-        # Death Stranding 2 has a native in-game setting and must retain it.
-        if appid == "1850570":
-            self.env["PROTON_DEATH_STRANDING_FORCE_ENVIRONMENT_EFFECTS"] = "1"
-
-        # These games read the DualSense audio endpoint name and only start USB
-        # haptics on the Windows-style four-channel endpoint. They never probe its
-        # formats, so the automatic Windows Sony audio mode does not trigger. (#860)
-        if appid in [
-                "2909400",  # Final Fantasy VII Rebirth
-                "2420110",  # Horizon Forbidden West Complete Edition
-                "2561580",  # Horizon Zero Dawn Remastered
-                "3357650",  # PRAGMATA (#1015)
-                "3764200",  # Resident Evil Requiem (#1102)
-                ]:
-            self.env.setdefault("PROTON_SONY_WINDOWS_DEVICE_NAMES", "1")
 
         if "PROTON_PIPEWIRE_ALSA_PLUGIN" not in self.env:
             if g_proton.host_pe_arch == "aarch64-windows":
