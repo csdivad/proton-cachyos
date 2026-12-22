@@ -1,8 +1,6 @@
 name: Release
 
 on:
-  release:
-    types: [ published ]
   push:
     tags:
       - 'cachyos-*-*-slr'
@@ -15,21 +13,24 @@ jobs:
   build:
     name: Build
     strategy:
+      fail-fast: true
       matrix:
         include:
-          - name: proton-${{ github.ref_name }}-x86_64
-            cflags: -O3 -march=nocona -mtune=core-avx2
-            rustflags: -Copt-level=3 -Ctarget-cpu=nocona
-
           - name: proton-${{ github.ref_name }}-x86_64_v3
             cflags: -O3 -march=x86-64-v3 -mtune=core-avx2
             rustflags: -Copt-level=3 -Ctarget-cpu=nocona
+            configure: >-
+              --without-tts
+              --without-extras=discord-rpc-bridge
 
-          - name: proton-${{ github.ref_name }}-arm64
+          - name: proton-${{ github.ref_name }}-x86_64_v3-llvm
+            cflags: -O3 -march=x86-64-v3 -mtune=core-avx2
+            rustflags: -Copt-level=3 -Ctarget-cpu=nocona
             configure: >-
               --without-nvidia-libs
-              --target-arch=arm64
-            runner: 'ubuntu-24.04-arm'
+              --without-tts
+              --without-extras=discord-rpc-bridge
+              --proton-sdk-image=registry.gitlab.steamos.cloud/proton/steamrt4/sdk/x86_64-llvm:4.0.20260714.251823-0
     uses: ./.github/workflows/_job_build.yml
     with:
       name: ${{ matrix.name }}
@@ -37,7 +38,7 @@ jobs:
       rustflags: ${{ matrix.rustflags }}
       configure: ${{ matrix.configure }}
       runner: ${{ matrix.runner != '' && matrix.runner || 'ubuntu-24.04' }}
-      continue: false
+      omit-frame-pointers: true
 
   release:
     name: Release
@@ -74,9 +75,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - name: proton-${{ github.ref_name }}-x86_64
           - name: proton-${{ github.ref_name }}-x86_64_v3
-          - name: proton-${{ github.ref_name }}-arm64
+          - name: proton-${{ github.ref_name }}-x86_64_v3-llvm
     uses: ./.github/workflows/_job_upload.yml
     with:
       version: ${{ github.ref_name }}
