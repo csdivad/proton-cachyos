@@ -508,6 +508,8 @@ $(eval $(call rules-makedep,steamexe,x86_64))
 $(eval $(call rules-makedep,steamexe,aarch64))
 
 
+ifneq ($(WITHOUT_TTS),1)
+
 ##
 ## piper-phonemize
 ##
@@ -653,6 +655,8 @@ $(eval $(call rules-cmake,vosk,i386,unix))
 $(eval $(call rules-cmake,vosk,x86_64,unix))
 $(eval $(call rules-cmake,vosk,aarch64,unix))
 
+endif # WITHOUT_TTS
+
 
 ##
 ## wine
@@ -701,10 +705,17 @@ WINE_x86_64_AUTOCONF_ARGS += \
   VKD3D_PE_CFLAGS="-I$(VULKAN_HEADERS_x86_64_DST)/include -I$(VKD3D_x86_64_DST)/include/vkd3d" \
   VKD3D_PE_LIBS="-L$(VKD3D_x86_64_LIBDIR) -lvkd3d -lvkd3d-shader -lvkd3d-utils"
 
+ifneq ($(WITHOUT_TTS),1)
 WINE_DEPENDS = ffmpeg openfst kaldi vosk libxml2 libxkbcommon libpcap
 WINE_i386_DEPENDS = vkd3d openxr
 WINE_x86_64_DEPENDS = piper-phonemize piper vkd3d openxr
 WINE_aarch64_DEPENDS = piper-phonemize piper openxr
+else
+WINE_DEPENDS = ffmpeg libxml2 libxkbcommon libpcap
+WINE_i386_DEPENDS = vkd3d openxr
+WINE_x86_64_DEPENDS = vkd3d openxr
+WINE_aarch64_DEPENDS = openxr
+endif # WITHOUT_TTS
 
 WINE_i386_LIBDIR = $(WINE_i386_DST)/lib
 WINE_x86_64_LIBDIR = $(WINE_x86_64_DST)/lib
@@ -788,6 +799,8 @@ $(eval $(call rules-makedep,vrclient,aarch64))
 ## discord-rpc-bridge
 ##
 
+ifeq ($(findstring discord-rpc-bridge,$(WITHOUT_EXTRAS)),)
+
 $(eval $(call rules-source,discord-rpc-bridge,$(SRCDIR)/discord-rpc-bridge))
 $(eval $(call create-rules-common,discord-rpc-bridge,DISCORD_RPC_BRIDGE,x86_64,unix))
 $(eval $(call create-rules-common,discord-rpc-bridge,DISCORD_RPC_BRIDGE,aarch64,unix))
@@ -822,6 +835,8 @@ $(OBJ)/.discord-rpc-bridge-aarch64-dist:
 	touch $@
 
 default_pfx: discord-rpc-bridge
+
+endif # WITHOUT_EXTRAS
 
 ##
 ## dxvk
