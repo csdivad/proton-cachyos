@@ -799,7 +799,7 @@ $(eval $(call rules-makedep,vrclient,aarch64))
 ## discord-rpc-bridge
 ##
 
-ifeq ($(findstring discord-rpc-bridge,$(WITHOUT_EXTRAS)),)
+ifeq ($(strip $(filter 1,$(WITHOUT_EXTRAS))$(findstring discord-rpc-bridge,$(WITHOUT_EXTRAS))),)
 
 $(eval $(call rules-source,discord-rpc-bridge,$(SRCDIR)/discord-rpc-bridge))
 $(eval $(call create-rules-common,discord-rpc-bridge,DISCORD_RPC_BRIDGE,x86_64,unix))
