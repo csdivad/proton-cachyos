@@ -189,6 +189,12 @@ function configure() {
       echo "CONTAINER_MOUNT_OPTS := $CONTAINER_MOUNT_OPTS"
     fi
     echo "ENABLE_CCACHE := 1"
+    if [[ -n "$arg_without_tts" ]]; then
+      echo "WITHOUT_TTS := 1"
+    fi
+    if [[ -n "$arg_without_extras" ]]; then
+      echo "WITHOUT_EXTRAS := $arg_without_extras"
+    fi
 
     # Include base
     echo ""
@@ -209,6 +215,8 @@ arg_target_arch=""
 arg_container_engine=""
 arg_docker_opts=""
 arg_relabel_volumes=""
+arg_without_tts=""
+arg_without_extras=""
 arg_help=""
 invalid_args=""
 function parse_args() {
@@ -259,6 +267,12 @@ function parse_args() {
     elif [[ $arg = --proton-sdk-image ]]; then
       val_used=1
       arg_protonsdk_image="$val"
+    elif [[ $arg = --without-tts ]]; then
+      arg_without_tts="1"
+    elif [[ $arg = --without-extras ]]; then
+      if [[ $val = all ]]; then val=1; fi
+      arg_without_extras="$val"
+      val_used=1
     else
       err "Unrecognized option $arg"
       return 1
@@ -310,6 +324,10 @@ usage() {
   "$1" "    --docker-opts='<options>' Extra options to pass to Docker when invoking the runtime."
   "$1" ""
   "$1" "    --relabel-volumes Bind-mounted volumes will be relabeled. Use with caution."
+  "$1" ""
+  "$1" "    --without-tts        Disables text-to-speech libraries (OpenFST, VOSK, Kaldi and Piper)"
+  "$1" ""
+  "$1" "    --without-extras=<list> Comma-separated list of extras to disable (e.g. discord-rpc-bridge)"
   "$1" ""
   "$1" ""
   "$1" "  Steam Runtime"
