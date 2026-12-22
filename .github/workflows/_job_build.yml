@@ -22,6 +22,10 @@ on:
         required: false
         type: string
         default: 'ubuntu-24.04'
+      omit-frame-pointers:
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   proton:
@@ -86,6 +90,15 @@ jobs:
         USE_LTO: 0
       run: |
         ../configure.sh --build-name=${{ inputs.name }} --container-engine=docker ${{ inputs.configure }}
+        if [[ '${{ inputs.omit-frame-pointers }}' == 'true' ]]; then
+          # Same as build-local-ge.sh --omit-frame-pointers: omit on x86_64 only.
+          # rules-common composes `<arch>_CFLAGS $(CFLAGS)`; drop the tree's common
+          # -fno-omit-frame-pointer and put the choice back per arch (i386 keeps EBP
+          # frames for wine's RtlCaptureContext).
+          printf 'CFLAGS := $(filter-out -fno-omit-frame-pointer,$(CFLAGS))\n' >> Makefile
+          printf 'i386_CFLAGS += -fno-omit-frame-pointer\n' >> Makefile
+          printf 'x86_64_CFLAGS += -fomit-frame-pointer\n' >> Makefile
+        fi
         cat Makefile
 
     - name: Cache identifier
