@@ -2,9 +2,6 @@ name: Snapshot
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - 'cachyos_*_*/dev'
 
 concurrency:
   group: ${{ github.ref_name }}
