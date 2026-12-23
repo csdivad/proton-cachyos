@@ -1,8 +1,7 @@
-diff --git a/src/bridge-sc.c b/src/bridge-sc.c
-index 0c5f2c8..9e043ee 100644
---- a/src/bridge-sc.c
-+++ b/src/bridge-sc.c
-@@ -86,69 +86,29 @@ static force_inline int linux_syscall(int num,
+diff --git a/src/ipc.c b/src/ipc.c
+--- a/src/ipc.c
++++ b/src/ipc.c
+@@ -71,77 +71,34 @@ static force_inline int linux_syscall(int num,
  	return ret;
  }
  
@@ -42,15 +41,6 @@ index 0c5f2c8..9e043ee 100644
 +	return linux_syscall(__linux_write, fd, buf, count, 0, 0, 0);
  }
  
- static inline int sys_open(const char *pathname, int flags, int mode)
- {
--	if (IsLinux)
--		return linux_syscall(__linux_open, pathname, flags, mode, 0, 0, 0);
--	else
--		return darwin_syscall(__darwin_open, pathname, flags, mode, 0, 0, 0);
-+	return linux_syscall(__linux_open, pathname, flags, mode, 0, 0, 0);
- }
- 
  static inline int sys_close(int fd)
  {
 -	if (IsLinux)
@@ -76,9 +66,6 @@ index 0c5f2c8..9e043ee 100644
 +	return linux_syscall(__linux_mmap2, addr, length, prot, flags, fd, offset);
  }
  
- static inline int sys_munmap(unsigned int *addr, size_t length)
-@@ -165,18 +125,12 @@ static inline int sys_socketcall(int call, unsigned long *args)
- 
  static inline int sys_socket(int domain, int type, int protocol)
  {
 -	if (IsLinux)
@@ -97,4 +84,4 @@ index 0c5f2c8..9e043ee 100644
 +	return linux_syscall(__linux_connect, s, name, namelen, 0, 0, 0);
  }
  
- static char *sc_getenv(const char *name)
+ BOOL IpcInit(BRIDGE_AFUNIX support)
