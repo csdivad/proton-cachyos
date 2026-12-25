@@ -1216,10 +1216,6 @@ apply_all_in_dir() {
     echo "WINE: -PENDING- server: don't walk the window list from a window that isn't in it"
     apply_patch "../patches/wine-hotfixes/pending/server-dont-walk-the-window-list-from-a-window-that-isnt-in-it.patch"
 
-    # DualSense: PROTON_DUALSENSE_SPEAKER=0 mutes the controller's speaker over USB and Bluetooth, haptics and plugged-in headphones keep playing (#1148)
-    echo "WINE: -PENDING- winepulse, winepipewire: add an option to mute the DualSense speaker"
-    apply_patch "../patches/wine-hotfixes/pending/winepulse-winepipewire-add-an-option-to-mute-the-dualsense-speaker.patch"
-
     # Wine-Wayland: programs with vsync could hang when they hid or destroyed their window, on compositors without fifo-v1 like labwc (Peggle Deluxe when it switches to a window), found with #1056
     echo "WINE: -WAYLAND- win32u, winewayland: discard a FIFO frame that lost its window"
     apply_patch "../patches/wine-hotfixes/pending/win32u-winewayland-discard-a-fifo-frame-that-lost-its-window.patch"
