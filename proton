@@ -2139,12 +2139,6 @@ class Session:
                 ]:
             self.env.setdefault("PROTON_SONY_AUTO_XINPUT", "0")
 
-        # Nobody Saves the World skips XInput controllers in DirectInput by their
-        # device id. The automatic fallback keeps the Sony id, so the game reads the
-        # controller twice. Turning the fallback off loses the rumble. #1185
-        if appid == "1432050":  # Nobody Saves the World
-            self.env.setdefault("PROTON_SONY_HIDRAW_XINPUT", "1")
-
         # Without VK_EXT_descriptor_heap, which our vkd3d-proton turns off on NVIDIA,
         # ray tracing flickers with bright lights in this game. #1186
         if appid == "4115450":  # Phantom Blade Zero
