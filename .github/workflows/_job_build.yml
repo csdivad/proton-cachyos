@@ -35,7 +35,7 @@ jobs:
     steps:
 
     - name: Debloat GitHub runner
-      uses: endersonmenezes/free-disk-space@v3
+      uses: endersonmenezes/free-disk-space@v4
       with:
         remove_android: true
         remove_dotnet: true
@@ -71,7 +71,7 @@ jobs:
       run: sudo apt update && sudo apt-get install -y ccache fontforge-nox
 
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
         fetch-tags: true
@@ -89,7 +89,7 @@ jobs:
         RUSTFLAGS: ${{ inputs.rustflags }}
         USE_LTO: 0
       run: |
-        ../configure.sh --build-name=${{ inputs.name }} --container-engine=docker ${{ inputs.configure }}
+        ../configure.sh --build-name=${{ inputs.name }} --container-engine=docker --enable-ccache ${{ inputs.configure }}
         if [[ '${{ inputs.omit-frame-pointers }}' == 'true' ]]; then
           # Same as build-local-ge.sh --omit-frame-pointers: omit on x86_64 only.
           # rules-common composes `<arch>_CFLAGS $(CFLAGS)`; drop the tree's common
@@ -106,39 +106,83 @@ jobs:
       id: ccache-id
       run: |
         image=$(make get-steamrt-image | tail -1)
-        checksum=$(echo "$image ${{ inputs.cflags }} ${{ inputs.configure }}" | sha1sum | cut -d' ' -f1)
+        checksum=$(echo "$image --enable-ccache ${{ inputs.cflags }} ${{ inputs.configure }}" | sha1sum | cut -d' ' -f1)
         echo "checksum=$checksum" >> $GITHUB_OUTPUT
 
-    - name: Restore cache
+    # Tag runs cannot restore caches written by other tag runs (cache scope is
+    # the ref), so ccache travels between builds as an artifact instead.
+    - name: Restore ccache
       id: ccache-restore
-      uses: actions/cache/restore@v5
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        name="ccache-proton-${{ steps.ccache-id.outputs.checksum }}"
+        mkdir -p ~/.ccache
+        found=$(gh api --paginate "repos/${{ github.repository }}/actions/artifacts?name=$name&per_page=100" \
+          --jq '.artifacts[] | select(.expired == false) | "\(.created_at) \(.id) \(.workflow_run.id)"' 2>/dev/null \
+          | sort | tail -1 || true)
+        if [[ -z "$found" ]]; then
+          echo "No ccache artifact named $name; starting with an empty ccache."
+          exit 0
+        fi
+        read -r _ artifact_id run_id <<<"$found"
+        echo "Restoring ccache artifact $artifact_id from run $run_id"
+        {
+          echo "artifact-id=$artifact_id"
+          echo "run-id=$run_id"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Download ccache
+      if: steps.ccache-restore.outputs.artifact-id != ''
+      continue-on-error: true
+      uses: actions/download-artifact@v8
       with:
+        artifact-ids: ${{ steps.ccache-restore.outputs.artifact-id }}
         path: ~/.ccache
-        key: ccache-proton-${{ steps.ccache-id.outputs.checksum }}-${{ github.run_id }}
-        restore-keys: |
-          ccache-proton-${{ steps.ccache-id.outputs.checksum }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        run-id: ${{ steps.ccache-restore.outputs.run-id }}
 
     - name: Make ${{ inputs.name }}
       working-directory: ./build
       run: |
         make redist
 
-    - name: Save cache
-      id: ccache-save
+    - name: ccache stats
       if: always()
-      uses: actions/cache/save@v5
+      run: ccache -s || true
+
+    - name: Save ccache
+      id: ccache-save
+      if: always() && steps.ccache-id.outputs.checksum != ''
+      continue-on-error: true
+      uses: actions/upload-artifact@v7
       with:
+        name: ccache-proton-${{ steps.ccache-id.outputs.checksum }}
         path: ~/.ccache
-        key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
+        compression-level: 0
+        retention-days: 7
+
+    - name: Prune old ccache artifacts
+      if: always() && steps.ccache-save.outputs.artifact-id != ''
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        name="ccache-proton-${{ steps.ccache-id.outputs.checksum }}"
+        gh api --paginate "repos/${{ github.repository }}/actions/artifacts?name=$name&per_page=100" \
+          --jq '.artifacts[] | select(.id != ${{ steps.ccache-save.outputs.artifact-id }}) | .id' |
+        while read -r id; do
+          [ -n "$id" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" >/dev/null
+        done
 
     - name: Upload artifact ${{ inputs.name }}.tar.xz
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ inputs.name }}.tar.xz
         path: ./build/${{ inputs.name }}.tar.xz
 
     - name: Upload artifact ${{ inputs.name }}.sha512sum
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ inputs.name }}.sha512sum
         path: ./build/${{ inputs.name }}.sha512sum
