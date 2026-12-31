@@ -27,7 +27,7 @@ Manual validation after rebuilding:
  2 files changed, 12 insertions(+), 2 deletions(-)
 
 diff --git a/dxvk.conf b/dxvk.conf
-index 4ef5e5bb..7975170c 100644
+index 7bbed3e..71e77ca 100644
 --- a/dxvk.conf
 +++ b/dxvk.conf
 @@ -11,7 +11,10 @@
@@ -43,12 +43,12 @@ index 4ef5e5bb..7975170c 100644
  # Supported values: True, False
  
 diff --git a/src/dxgi/dxgi_options.cpp b/src/dxgi/dxgi_options.cpp
-index 50b8bdab..98367031 100644
+index c935312..ffce644 100644
 --- a/src/dxgi/dxgi_options.cpp
 +++ b/src/dxgi/dxgi_options.cpp
-@@ -237,7 +237,14 @@ namespace dxvk {
-     this->hideAmdGpu = config.getOption<Tristate>("dxgi.hideAmdGpu", Tristate::Auto) == Tristate::True;
+@@ -238,7 +238,14 @@ namespace dxvk {
      this->hideIntelGpu = config.getOption<Tristate>("dxgi.hideIntelGpu", Tristate::Auto) == Tristate::True;
+     this->hideQualcommGpu = config.getOption<Tristate>("dxgi.hideQualcommGpu", Tristate::Auto) == Tristate::True;
  
 -    this->enableHDR = config.getOption<bool>("dxgi.enableHDR", env::getEnvVar("DXVK_HDR") == "1");
 +    const std::string hdr = env::getEnvVar("DXVK_HDR");
